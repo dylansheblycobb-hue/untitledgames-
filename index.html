@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Untitled Games — Dylan Cobb</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+  <div class="site-space-layer" aria-hidden="true">
+    <canvas id="site-space-canvas"></canvas>
+  </div>
+  <header class="site-nav" role="banner">
+    <nav class="site-nav-inner" aria-label="Main navigation">
+      <a class="site-nav-brand" href="#home-lobby">untitled games</a>
+      <ul class="site-nav-links">
+        <li><a href="#home-lobby" id="nav-games">Games</a></li>
+        <li><a href="#about-the-architect">About The Architect</a></li>
+        <li class="nav-leave-wrap hidden"><button type="button" id="leave-game-btn" class="nav-leave-btn">Leave Game</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="home-lobby" class="home-lobby">
+    <div class="lobby-inner">
+      <div class="lobby-header">
+        <h1 class="lobby-title">Games</h1>
+        <p class="lobby-subtitle">Choose a game to join</p>
+      </div>
+
+      <div class="game-grid">
+        <article class="game-tile" data-game-id="wave">
+          <div class="game-thumb" aria-hidden="true">
+            <canvas class="game-thumb-canvas" width="160" height="100" data-thumb="wave" aria-hidden="true"></canvas>
+            <span class="thumb-tag">Action</span>
+          </div>
+          <div class="game-tile-body">
+            <h2 class="game-tile-name">untitled wave game</h2>
+            <p class="game-tile-desc">Fight through waves of enemies, pick card rewards, face bosses, and survive the arena.</p>
+            <div class="game-tile-meta">
+              <span class="game-creator">By Dylan Cobb</span>
+              <span class="game-players"><span class="players-dot"></span> Active</span>
+            </div>
+            <button type="button" class="join-btn" data-join="wave">Join</button>
+          </div>
+        </article>
+
+        <article class="game-tile" data-game-id="family">
+          <div class="game-thumb" aria-hidden="true">
+            <canvas class="game-thumb-canvas" width="160" height="100" data-thumb="family" aria-hidden="true"></canvas>
+            <span class="thumb-tag thumb-tag-family">Family</span>
+          </div>
+          <div class="game-tile-body">
+            <h2 class="game-tile-name">untitled family game</h2>
+            <p class="game-tile-desc">Five puzzle levels that get harder. Coordinate all four family members — pads, runes, switches, and pass chains.</p>
+            <div class="game-tile-meta">
+              <span class="game-creator">By Dylan Cobb</span>
+              <span class="game-players"><span class="players-dot"></span> Active</span>
+            </div>
+            <button type="button" class="join-btn" data-join="family">Join</button>
+          </div>
+        </article>
+      </div>
+
+      <div class="lobby-space-copy" aria-hidden="true">
+        <div class="lobby-space-panel">
+          <p class="lobby-space-tag">Untitled Games</p>
+          <h2 class="lobby-space-title">A galaxy of games<br>still loading in.</h2>
+          <p class="lobby-space-desc">Pick a tile and jump in — wave arenas, family puzzles, and whatever comes next.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/rig.js"></script>
+  <script src="js/cartoon.js"></script>
+  <script src="js/thumbnails.js"></script>
+  <script src="js/site-bg.js"></script>
+
+  <section id="untitled-wave-game" class="game-section hidden" aria-label="Untitled wave game">
+  <div id="game-container">
+    <canvas id="game" width="960" height="540" aria-label="Untitled wave game canvas"></canvas>
+  </div>
+
+  <div id="ui-overlay">
+    <div id="hp-bar" role="progressbar" aria-label="Health" aria-valuemin="0" aria-valuemax="100">
+      <div id="hp-fill" style="width:100%"></div>
+      <span id="hp-text">100 / 100</span>
+    </div>
+
+    <div id="wave-progress" class="hidden" role="progressbar" aria-label="Wave progress"></div>
+
+    <div id="tutorial-objective" class="hidden">
+      <div class="title" id="objective-title">Tutorial Objective</div>
+      <div id="objective-text"></div>
+      <div class="tutorial-key-row">Gate keys: <span id="tutorial-key-count">0 / 6</span></div>
+      <button type="button" id="skip-tutorial" class="skip-tutorial-btn">Skip Tutorial</button>
+    </div>
+
+    <div id="keybind-hints">
+      <span><kbd>WASD</kbd> Move</span>
+      <span><kbd>Space</kbd> Jump</span>
+      <span><kbd>E</kbd> Attack</span>
+      <span><kbd>R</kbd> Heavy</span>
+      <span><kbd>F</kbd> Block</span>
+      <span><kbd>Q</kbd> Cast Spell</span>
+      <span><kbd>Shift</kbd> Dash</span>
+      <span><kbd>1-3</kbd> Spells</span>
+      <span><kbd>M</kbd> Menu</span>
+    </div>
+
+    <div id="hud-weapon" class="hidden"></div>
+    <div id="hud-hotbar"></div>
+
+    <div id="gold-display-wrap" class="hidden">Gold: <span id="gold-display">0</span></div>
+
+    <div id="card-select" class="hidden">
+      <h2>Choose Your Reward</h2>
+      <p class="card-select-sub">Pick one card — higher rarity means stronger rewards</p>
+      <div class="card-row" id="card-row"></div>
+    </div>
+
+    <div id="death-screen" class="hidden">
+      <div class="death-panel">
+        <h2>You Have Fallen</h2>
+        <p class="death-subtitle">Run Summary</p>
+        <div class="death-stats-grid">
+          <div class="death-stat highlight"><span class="label">Enemies Slain</span><span class="value" id="death-enemies">0</span></div>
+          <div class="death-stat highlight"><span class="label">Bosses Defeated</span><span class="value" id="death-bosses">0</span></div>
+          <div class="death-stat"><span class="label">Wave Reached</span><span class="value" id="death-wave">1</span></div>
+          <div class="death-stat"><span class="label">Gold</span><span class="value" id="death-gold">0</span></div>
+          <div class="death-stat"><span class="label">Race</span><span class="value" id="death-race">—</span></div>
+          <div class="death-stat"><span class="label">Weapon</span><span class="value" id="death-weapon">—</span></div>
+          <div class="death-stat"><span class="label">Attack</span><span class="value" id="death-attack">0</span></div>
+          <div class="death-stat"><span class="label">Defense</span><span class="value" id="death-defense">0</span></div>
+          <div class="death-stat"><span class="label">Magic</span><span class="value" id="death-magic">0</span></div>
+          <div class="death-stat"><span class="label">Biome</span><span class="value" id="death-biome">—</span></div>
+        </div>
+        <div class="death-actions">
+          <button type="button" id="death-retry" class="death-btn primary">Try Again</button>
+          <button type="button" id="death-menu" class="death-btn">Back to Tutorial</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="shop-select" class="hidden">
+      <h2>Merchant — Before the Boss</h2>
+      <p id="shop-boss-label" class="shop-subtitle">Boss Wave 5</p>
+      <p class="shop-gold">Your gold: <span id="shop-gold">0</span></p>
+      <div class="card-row" id="shop-row"></div>
+      <button type="button" id="shop-continue" class="shop-continue-btn">Face the Boss</button>
+    </div>
+
+    <div id="character-create" class="hidden">
+      <div class="char-create-panel">
+        <h2>Customize Your Slayer</h2>
+        <p class="char-create-sub">Skin, hair, clothes, and more — like Project Slayers</p>
+        <div class="char-create-layout">
+          <div class="char-preview-wrap">
+            <canvas id="char-preview-canvas" width="220" height="260"></canvas>
+          </div>
+          <div id="char-options" class="char-options"></div>
+        </div>
+        <button type="button" id="char-create-continue" class="char-create-btn">Continue — Choose Race</button>
+      </div>
+    </div>
+
+    <div id="race-select" class="hidden">
+      <h2>Choose Your Race</h2>
+      <div class="race-row">
+        <div class="race-card angel" data-race="angel">
+          <div class="race-name">Angel</div>
+          <div class="race-desc">HP regen<br>Double jump</div>
+        </div>
+        <div class="race-card ghoul" data-race="ghoul">
+          <div class="race-name">Ghoul</div>
+          <div class="race-desc">Dark magic power<br>Shadow spells heat-seek</div>
+        </div>
+        <div class="race-card cyborg" data-race="cyborg">
+          <div class="race-name">Cyborg</div>
+          <div class="race-desc">+5 defense<br>Armored plating</div>
+        </div>
+        <div class="race-card bunny" data-race="bunny">
+          <div class="race-name">Bunny</div>
+          <div class="race-desc">+speed & dash power<br>Faster dash cooldown</div>
+        </div>
+        <div class="race-card human" data-race="human">
+          <div class="race-name">Human</div>
+          <div class="race-desc">+28% sword damage<br>+3 weapon ATK</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="menu-panel" class="hidden">
+      <div class="menu-inner">
+        <div class="menu-avatar-area">
+          <div class="avatar-box"><canvas id="avatar-canvas" width="48" height="108"></canvas></div>
+          <div class="equip-slots">
+            <div class="weapon-slot-wrap">
+              <div class="equip-label">Weapon</div>
+              <div id="weapon-slot" class="weapon-slot">Rusty Blade</div>
+            </div>
+            <div class="armor-slots" id="armor-slots"></div>
+          </div>
+        </div>
+        <div class="menu-spells">
+          <h3>Spell Hotbar <small>(Q to cast · 1-3 to select)</small></h3>
+          <div class="menu-hotbar" id="menu-hotbar"></div>
+        </div>
+        <div class="menu-inventory">
+          <h3>Inventory</h3>
+          <div class="inv-grid" id="inv-grid"></div>
+        </div>
+        <div class="menu-stats">
+          <h3>Character Stats</h3>
+          <div id="stats-list"></div>
+        </div>
+      </div>
+      <div class="menu-close-hint">Press <kbd>M</kbd> to close</div>
+    </div>
+  </div>
+
+  <div class="sr-only" id="live-region" aria-live="polite"></div>
+  </section>
+
+  <section id="untitled-family-game" class="game-section family-game-layout hidden" aria-label="untitled family game" tabindex="-1">
+    <div class="family-play-area">
+      <div id="family-game-container">
+        <canvas id="family-canvas" width="960" height="540" aria-label="untitled family game"></canvas>
+      </div>
+      <div id="family-ui-overlay">
+        <div id="family-welcome" class="family-welcome">
+          <div class="family-welcome-panel">
+            <p class="family-welcome-label">untitled family game</p>
+            <h2>Five puzzle levels. One family.</h2>
+            <p>Each level is a real puzzle that gets harder — pressure pads, rune order, member-only switches, pass chains, then everything at once. Switch with <kbd>1</kbd>–<kbd>4</kbd> and leave people in place!</p>
+            <p class="family-welcome-note">Clear all 5 levels to win. Leaving resets you to level 1.</p>
+            <button type="button" id="family-welcome-btn" class="family-welcome-btn">Play</button>
+            <p class="family-welcome-hint">or press any key</p>
+          </div>
+        </div>
+        <div id="family-tagline">
+          <span class="family-tag">Level 1 / 5</span>
+        </div>
+        <p id="family-level-hint" class="family-level-hint"></p>
+        <div id="family-win" class="family-win hidden">
+          <div class="family-win-panel">
+            <p class="family-win-label">You win!</p>
+            <h2>The whole family made it</h2>
+            <p>From Apartment 4A to the backyard — all five levels, all four of you, playing together.</p>
+            <button type="button" id="family-win-btn" class="family-welcome-btn">Back to lobby</button>
+          </div>
+        </div>
+        <div id="family-interact-hint" class="hidden"></div>
+        <div id="family-message" aria-live="polite"></div>
+      </div>
+    </div>
+    <footer id="family-bottom-bar">
+      <div id="family-member-bar">
+        <button type="button" class="family-member-chip active" data-member="0" aria-label="Play as Justin">1 Justin</button>
+        <button type="button" class="family-member-chip" data-member="1" aria-label="Play as Randa">2 Randa</button>
+        <button type="button" class="family-member-chip" data-member="2" aria-label="Play as Dylan">3 Dylan</button>
+        <button type="button" class="family-member-chip" data-member="3" aria-label="Play as Norah">4 Norah</button>
+      </div>
+      <div id="family-keybind-hints">
+        <span><kbd>WASD</kbd> Move</span>
+        <span><kbd>Space</kbd> Jump</span>
+        <span><kbd>E</kbd> Interact</span>
+        <span><kbd>1-4</kbd> Family</span>
+      </div>
+    </footer>
+    <div class="sr-only" id="family-live-region" aria-live="polite"></div>
+  </section>
+
+  <section id="about-the-architect" class="about-section" aria-labelledby="about-heading">
+    <div class="about-inner">
+      <p class="about-label">About The Architect</p>
+      <h1 id="about-heading" class="about-name">Dylan Cobb</h1>
+      <div class="about-card">
+        <p class="about-text">Hi, my name is Dylan, and this is my website, untitled games. I picked the names to specifically have the format &ldquo;untitled (genre) game&rdquo;. I chose this name because there is a game creator who titled his game &ldquo;untitled boxing game&rdquo;. He chose this name because he didn't know what to name his game. And so when I evidently came to the same problem I used the same solution.</p>
+        <p class="about-text">Lastly I loved this project because one of my dreams is to create a successful game and so I believe with my whole heart that this is a step forward towards that great dream.</p>
+      </div>
+    </div>
+  </section>
+
+  <script src="js/game.js"></script>
+  <script src="js/family.js"></script>
+  <script src="js/site.js"></script>
+</body>
+</html>
